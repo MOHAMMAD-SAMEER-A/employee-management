@@ -8,7 +8,10 @@ from app.routes.employee_routes import employee_bp
 
 def create_app(config_class=Config):
     """Application factory for Employee Management & Task Allocation Web Application."""
-    app = Flask(__name__)
+    is_vercel = os.environ.get("VERCEL") == "1" or "VERCEL" in os.environ or os.getenv("VERCEL_ENV") is not None
+    instance_path = "/tmp" if is_vercel else None
+    
+    app = Flask(__name__, instance_path=instance_path) if instance_path else Flask(__name__)
     if isinstance(config_class, str):
         from app.config import config_by_name
         config_class = config_by_name.get(config_class, Config)
@@ -18,7 +21,7 @@ def create_app(config_class=Config):
     try:
         if app.instance_path:
             os.makedirs(app.instance_path, exist_ok=True)
-    except (OSError, PermissionError):
+    except (OSError, PermissionError, Exception):
         pass
 
     # Initialize Database & Seeding

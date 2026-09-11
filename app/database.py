@@ -3,9 +3,22 @@ import os
 from flask import g, current_app
 from werkzeug.security import generate_password_hash
 
+def is_vercel():
+    return os.environ.get("VERCEL") == "1" or "VERCEL" in os.environ or os.getenv("VERCEL_ENV") is not None
+
 def get_db():
     if "db" not in g:
         db_path = current_app.config.get("DATABASE") or current_app.config.get("DATABASE_PATH") or "/tmp/app.db"
+        
+        # Strip sqlite URI prefix if present
+        if isinstance(db_path, str):
+            if db_path.startswith("sqlite:////"):
+                db_path = "/" + db_path[11:]
+            elif db_path.startswith("sqlite:///"):
+                db_path = db_path[10:]
+
+        if is_vercel():
+            db_path = "/tmp/app.db"
         
         # Ensure parent directory exists, fallback to /tmp/app.db if write protected
         try:
