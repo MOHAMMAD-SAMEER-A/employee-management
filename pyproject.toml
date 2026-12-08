@@ -8,6 +8,3 @@ dependencies = [
     "Werkzeug==3.0.3",
     "python-dotenv==1.0.1"
 ]
-
-[tool.vercel]
-entrypoint = "api/index.py"
