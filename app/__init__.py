@@ -8,20 +8,17 @@ from app.routes.employee_routes import employee_bp
 
 def create_app(config_class=Config):
     """Application factory for Employee Management & Task Allocation Web Application."""
-    is_vercel = os.environ.get("VERCEL") == "1" or "VERCEL" in os.environ or os.getenv("VERCEL_ENV") is not None
-    instance_path = "/tmp" if is_vercel else None
-    
-    app = Flask(__name__, instance_path=instance_path) if instance_path else Flask(__name__)
+    app = Flask(__name__, instance_relative_config=True)
     if isinstance(config_class, str):
         from app.config import config_by_name
         config_class = config_by_name.get(config_class, Config)
     app.config.from_object(config_class)
 
-    # Safely ensure instance folder exists if writable
+    # Ensure instance folder exists if writable
     try:
         if app.instance_path:
             os.makedirs(app.instance_path, exist_ok=True)
-    except (OSError, PermissionError, Exception):
+    except (OSError, PermissionError):
         pass
 
     # Initialize Database & Seeding
@@ -32,6 +29,11 @@ def create_app(config_class=Config):
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(employee_bp)
+
+    @app.route('/health', methods=['GET'])
+    def health_check():
+        """Health check endpoint for Render."""
+        return jsonify({'status': 'ok'}), 200
 
     # Context processors for templates
     @app.context_processor

@@ -23,8 +23,10 @@ Built with **Python 3**, **Flask (Application Factory Pattern)**, **SQLite**, **
 
 ```
 Employee_Management_Web_Application/
-├── run.py                          # Application entry point
-├── requirements.txt                # Pinned dependencies (Flask, Flask-Bcrypt, python-dotenv)
+├── run.py                          # Application & Gunicorn WSGI entry point (run:app)
+├── render.yaml                     # Render Blueprint configuration
+├── requirements.txt                # Pinned dependencies (Flask, Flask-Bcrypt, Gunicorn, python-dotenv)
+├── .python-version                 # Python runtime version for Render (3.12.8)
 ├── .env.example                    # Environment configuration template
 ├── tests/
 │   └── test_app.py                 # Automated unit and integration test suite
@@ -121,3 +123,25 @@ pip install aiosmtpd
 python -m aiosmtpd -n -l localhost:1025
 ```
 Emails dispatched when assigning tasks or escalating blockers will stream directly to your terminal.
+
+---
+
+## ☁️ Deploying to Render
+
+This repository includes a `render.yaml` Blueprint for one-click deployment on [Render](https://render.com/).
+
+### Option A: Deploy with Render Blueprint (`render.yaml`)
+1. Push your latest commits to GitHub.
+2. In the Render Dashboard, click **New +** ➔ **Blueprint**.
+3. Connect this repository (`MOHAMMAD-SAMEER-A/employee-management`).
+4. Render automatically detects `render.yaml`, configures Python `3.12.8`, runs `pip install -r requirements.txt`, and starts Gunicorn (`gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 run:app`).
+5. Fill in the prompted SMTP credentials (`SMTP_USERNAME`, `SMTP_PASSWORD`) if you want live email notifications, or leave them blank.
+
+### Option B: Manual Web Service Setup
+- **Runtime:** Python 3
+- **Build Command:** `pip install -r requirements.txt`
+- **Start Command:** `gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 run:app`
+- **Health Check Path:** `/health`
+- **Recommended Environment Variables:** `SECRET_KEY`, `PYTHON_VERSION=3.12.8`, `FLASK_DEBUG=False`, `DATABASE_PATH=instance/app.db`
+
+> **Note on SQLite Persistence:** On Render's free tier, local disk storage is ephemeral across restarts/redeploys. For persistent SQLite storage on paid Render plans, attach a Persistent Disk (e.g., mounted at `/var/data`) and set `DATABASE_PATH=/var/data/app.db`.

@@ -32,6 +32,10 @@ class EnterpriseAppTestCase(unittest.TestCase):
 
     def test_01_seeding_and_admin_login(self):
         """Test default seeding and admin authentication."""
+        health_res = self.client.get('/health')
+        self.assertEqual(health_res.status_code, 200)
+        self.assertEqual(health_res.get_json(), {'status': 'ok'})
+
         res = self.client.post('/api/auth/login', json={
             'username': 'admin',
             'password': 'Admin@12345'

@@ -3,13 +3,10 @@ import os
 from flask import g, current_app
 from werkzeug.security import generate_password_hash
 
-def is_vercel():
-    return os.environ.get("VERCEL") == "1" or "VERCEL" in os.environ or os.getenv("VERCEL_ENV") is not None
-
 def get_db():
     if "db" not in g:
         db_path = current_app.config.get("DATABASE") or current_app.config.get("DATABASE_PATH") or "/tmp/app.db"
-        
+
         # Strip sqlite URI prefix if present
         if isinstance(db_path, str):
             if db_path.startswith("sqlite:////"):
@@ -17,9 +14,6 @@ def get_db():
             elif db_path.startswith("sqlite:///"):
                 db_path = db_path[10:]
 
-        if is_vercel():
-            db_path = "/tmp/app.db"
-        
         # Ensure parent directory exists, fallback to /tmp/app.db if write protected
         try:
             os.makedirs(os.path.dirname(os.path.abspath(db_path)), exist_ok=True)
@@ -28,16 +22,17 @@ def get_db():
             os.makedirs("/tmp", exist_ok=True)
 
         try:
-            g.db = sqlite3.connect(db_path, check_same_thread=False)
+            g.db = sqlite3.connect(db_path, timeout=15.0, check_same_thread=False)
         except Exception:
             db_path = "/tmp/app.db"
             os.makedirs("/tmp", exist_ok=True)
-            g.db = sqlite3.connect(db_path, check_same_thread=False)
+            g.db = sqlite3.connect(db_path, timeout=15.0, check_same_thread=False)
 
         g.db.row_factory = sqlite3.Row
         g.db.execute("PRAGMA foreign_keys = ON;")
-        
-        # On-demand table check for cold starts
+        g.db.execute("PRAGMA journal_mode = WAL;")
+
+        # On-demand table check
         _ensure_tables_exist(g.db)
     return g.db
 
