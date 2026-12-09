@@ -95,9 +95,10 @@ The local SQLite database (`instance/app.db`) automatically seeds on first launc
 
 | Role | Username | Password | Email |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin` | `admin123` | `admin@enterprise.internal` |
-| **Staff Member** | `sarah.jenkins` | `emp123` | `sarah.j@enterprise.internal` |
-| **Staff Member** | `marcus.chen` | `emp123` | `marcus.c@enterprise.internal` |
+| **Administrator** | `admin` | `Admin@12345` | `admin@enterprise.internal` |
+| **Staff Member** | `alex.chen` | `Employee@12345` | `alex.chen@enterprise.internal` |
+| **Staff Member** | `sarah.jenkins` | `Employee@12345` | `sarah.jenkins@enterprise.internal` |
+| **Staff Member** | `marcus.vance` | `Employee@12345` | `marcus.vance@enterprise.internal` |
 
 *(Convenient 1-click credential test pills are also provided directly on the `/login` screen)*
 
