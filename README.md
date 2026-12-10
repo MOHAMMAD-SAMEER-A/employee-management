@@ -145,4 +145,6 @@ This repository includes a `render.yaml` Blueprint for one-click deployment on [
 - **Health Check Path:** `/health`
 - **Recommended Environment Variables:** `SECRET_KEY`, `PYTHON_VERSION=3.12.8`, `FLASK_DEBUG=False`, `DATABASE_PATH=instance/app.db`
 
+> **Preventing Free-Tier Sleep ("Service Waking Up"):** Render's Free tier spins down services after 15 minutes of inactivity. A scheduled GitHub Actions workflow (`.github/workflows/keep-alive.yml`) pings `/health` every 10 minutes (configurable via the `RENDER_HEALTH_URL` repository variable). Because GitHub Actions crons can occasionally be delayed, you can also use an external monitor like UptimeRobot or cron-job.org on `/health`, or upgrade to Render's **Starter** plan (\$7/month) to eliminate spin-downs completely.
+
 > **Note on SQLite Persistence:** On Render's free tier, local disk storage is ephemeral across restarts/redeploys. For persistent SQLite storage on paid Render plans, attach a Persistent Disk (e.g., mounted at `/var/data`) and set `DATABASE_PATH=/var/data/app.db`.

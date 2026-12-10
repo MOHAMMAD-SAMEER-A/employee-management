@@ -1,0 +1,21 @@
+name: Keep Render Service Awake
+
+on:
+  schedule:
+    # Ping every 10 minutes to reduce Render Free-tier 15-minute idle spin-downs
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render /health endpoint
+        env:
+          HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || 'https://employee-management-app-9mmv.onrender.com/health' }}
+        run: |
+          status=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 60 "$HEALTH_URL")
+          echo "GET $HEALTH_URL -> HTTP $status"
+          if [ "$status" -ge 500 ] || [ "$status" -eq 0 ]; then
+            exit 1
+          fi
